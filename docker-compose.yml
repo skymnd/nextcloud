@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:${POSTGRES_VERSION}
+    restart: always
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+
+  redis:
+    image: redis:${REDIS_VERSION}
+    restart: always
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+
+  app:
+    image: nextcloud:${NC_VERSION}-apache
+    restart: always
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - nextcloud_data:/var/www/html/data
+      - nextcloud_config:/var/www/html/config
+      - nextcloud_apps:/var/www/html/custom_apps
+    environment:
+      - POSTGRES_HOST=db
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - NEXTCLOUD_ADMIN_USER=${NC_ADMIN_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NC_ADMIN_PASSWORD}
+      - REDIS_HOST=redis
+      - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+      - NEXTCLOUD_TRUSTED_DOMAINS=${NC_TRUSTED_DOMAINS}
+      - TRUSTED_PROXIES=${NC_TRUSTED_PROXIES}
+      - OVERWRITEPROTOCOL=https
+      - OVERWRITEHOST=${NC_OVERWRITE_HOST}
+
+  cron:
+    image: nextcloud:${NC_VERSION}-apache
+    restart: always
+    entrypoint: /cron.sh
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - nextcloud_data:/var/www/html/data
+      - nextcloud_config:/var/www/html/config
+      - nextcloud_apps:/var/www/html/custom_apps
+
+volumes:
+  db_data:
+  nextcloud_config:
+  nextcloud_apps:
+  nextcloud_data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=${TRUENAS_IP},nfsvers=4,nolock,soft,rw
+      device: ":${TRUENAS_SHARE_PATH}"
