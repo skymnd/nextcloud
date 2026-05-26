@@ -10,3 +10,39 @@ means.
 This Nextcloud instance is currently not internet-facing
 and is deployed using the service in the `docker-compose.yml`
 file.
+
+## Post-Installation Configuration
+
+After the Nextcloud container has booted and completed its initial
+database installation, several system settings need to be applied
+manually to clear administrative warnings and configure email. 
+
+Because Nextcloud's configuration is managed internally after the
+first boot, these settings are injected directly into the running
+container using Nextcloud's `occ` command-line tool.
+
+Ensure you are in the same directory as the `docker-compose.yml`
+file, and run the following commands on the Proxmox host.
+
+### 1. System Settings
+These commands configure the server identifier, set the default
+region for phone number formatting, and schedule heavy background
+cron jobs to run during off-hours.
+
+```bash
+# Set default phone region to UK (GB) for contacts formatting
+docker compose exec --user www-data app php occ config:system:set default_phone_region --value="GB"
+
+# Set a unique Server ID for this Proxmox deployment
+docker compose exec --user www-data app php occ config:system:set server_id --value="nextcloud_pve1"
+
+# Set maintenance window to start at 03:00 UTC
+docker compose exec --user www-data app php occ config:system:set maintenance_window_start --type=integer --value=3
+
+# Migrate mimetypes to better handle certain filetypes
+docker compose exec --user www-data app php occ maintenance:repair --include-expensive
+
+# Disable AppAPI (Not used in this deployment)
+docker compose exec --user www-data app php occ app:disable app_api
+```
+

@@ -3,7 +3,7 @@ services:
     image: postgres@${POSTGRES_DIGEST}
     restart: always
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql
     environment:
       - POSTGRES_DB=${DB_NAME}
       - POSTGRES_USER=${DB_USER}
@@ -20,10 +20,11 @@ services:
     depends_on:
       - db
       - redis
+    ports:
+      - "8080:80"
     volumes:
+      - nextcloud_html:/var/www/html
       - nextcloud_data:/var/www/html/data
-      - nextcloud_config:/var/www/html/config
-      - nextcloud_apps:/var/www/html/custom_apps
     environment:
       - POSTGRES_HOST=db
       - POSTGRES_DB=${DB_NAME}
@@ -37,6 +38,15 @@ services:
       - TRUSTED_PROXIES=${NC_TRUSTED_PROXIES}
       - OVERWRITEPROTOCOL=https
       - OVERWRITEHOST=${NC_OVERWRITE_HOST}
+      # Email vars
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_SECURE=${SMTP_SECURE}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_AUTHTYPE=LOGIN
+      - SMTP_NAME=${SMTP_NAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - MAIL_DOMAIN=${MAIL_DOMAIN}
 
   cron:
     image: nextcloud@${NC_DIGEST}
@@ -46,14 +56,12 @@ services:
       - db
       - redis
     volumes:
+      - nextcloud_html:/var/www/html
       - nextcloud_data:/var/www/html/data
-      - nextcloud_config:/var/www/html/config
-      - nextcloud_apps:/var/www/html/custom_apps
 
 volumes:
   db_data:
-  nextcloud_config:
-  nextcloud_apps:
+  nextcloud_html:
   nextcloud_data:
     driver: local
     driver_opts:
