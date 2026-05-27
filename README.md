@@ -11,6 +11,22 @@ This Nextcloud instance is currently not internet-facing
 and is deployed using the service in the `docker-compose.yml`
 file.
 
+## Pre-Installation Configuration
+
+In TrueNAS create a user with the following values:
+| Username | UID | GID | Home directory | Shell | Full Name |
+|---|---|---|---|---|---|
+| www-data | 33 | 33 | /nonexistent | /bin/sh | www-data |
+
+Also create a group with the following values:
+
+| Group | GID |
+|---|---|
+|www-data |33 |
+
+Ensure the data set is shared via NFS and initially set  `Maproot user` to "root"
+and `Maproot group` to "wheel".
+
 ## Post-Installation Configuration
 
 After the Nextcloud container has booted and completed its initial
@@ -45,4 +61,18 @@ docker compose exec --user www-data app php occ maintenance:repair --include-exp
 # Disable AppAPI (Not used in this deployment)
 docker compose exec --user www-data app php occ app:disable app_api
 ```
+
+### 2. TrueNAS Permissions
+
+Return `Maproot User` and `Maproot Group` to their
+default values and set `Mapall User` and `Mapall Group`
+to "www-data". Restrict the share to the Nextcloud host IP.
+
+### 3. OpenID Connect
+
+In Nextcloud, navigate to apps and install the
+**OpenID Connect user backend** app.
+Follow 
+[the docs](https://integrations.goauthentik.io/chat-communication-collaboration/nextcloud/)
+to set up OIDC.
 
