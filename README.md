@@ -60,6 +60,9 @@ docker compose exec --user www-data app php occ maintenance:repair --include-exp
 
 # Disable AppAPI (Not used in this deployment)
 docker compose exec --user www-data app php occ app:disable app_api
+
+# Enable metrics scraping from desired IP addresses (i.e. for Prometheus' IP)
+docker compose exec --user www-data app php occ config:system:set openmetrics_allowed_clients --value="192.168.X.X"
 ```
 
 ### 2. TrueNAS Permissions
