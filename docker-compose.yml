@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres@${POSTGRES_DIGEST}
+    image: postgres:18.6-alpine3.23@sha256:8810a63e526404041442acb4d96b8d882dffd544df9c43f2ea59deac2004628f
     restart: always
     volumes:
       - db_data:/var/lib/postgresql
@@ -10,12 +10,12 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
 
   redis:
-    image: redis@${REDIS_DIGEST}
+    image: redis:8.8.2-alpine3.23@sha256:0379bcae62e9b8617705f6ca814681e4680762b0312b059fb0cc14e3de5ae041
     restart: always
     command: redis-server --requirepass ${REDIS_PASSWORD}
 
   app:
-    image: nextcloud@${NC_DIGEST}
+    image: nextcloud:34.0.4@sha256:cad02be5a67f5e10ce0f15d39a4939fe9b7873f64b33346d0a52eec5af529d30
     restart: always
     depends_on:
       - db
@@ -49,7 +49,7 @@ services:
       - MAIL_DOMAIN=${MAIL_DOMAIN}
 
   cron:
-    image: nextcloud@${NC_DIGEST}
+    image: nextcloud:34.0.4@sha256:cad02be5a67f5e10ce0f15d39a4939fe9b7873f64b33346d0a52eec5af529d30
     restart: always
     entrypoint: /cron.sh
     depends_on:
