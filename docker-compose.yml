@@ -59,6 +59,16 @@ services:
       - nextcloud_html:/var/www/html
       - nextcloud_data:/var/www/html/data
 
+  prometheus:
+    image: prom/prometheus:v3.13.3@sha256:595c907995955f2d5fda19fae66392680921d9501cad0be5270b3fee959780b1
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - 9090:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+
 volumes:
   db_data:
   nextcloud_html:
@@ -68,3 +78,4 @@ volumes:
       type: nfs
       o: addr=${TRUENAS_IP},nfsvers=4,nolock,soft,rw
       device: ":${TRUENAS_SHARE_PATH}"
+  prometheus_data:
