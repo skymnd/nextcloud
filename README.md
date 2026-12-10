@@ -63,6 +63,9 @@ docker compose exec --user www-data app php occ app:disable app_api
 
 # Enable metrics scraping from docker IP address range (i.e. for Prometheus)
 docker compose exec --user www-data app php occ config:system:set openmetrics_allowed_clients 0 --value="172.18.0.0/16"
+
+# Allow OIDC to connect to local IP address
+docker compose exec --user www-data app php occ config:system:set user_oidc httpclient.allowlocal --value=true --type=boolean
 ```
 
 ### 2. TrueNAS Permissions
