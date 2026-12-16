@@ -60,7 +60,7 @@ services:
       - nextcloud_data:/var/www/html/data
 
   prometheus:
-    image: prom/prometheus:v3.16.0@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3
+    image: prom/prometheus:v3.17.0@sha256:d186bac2228c7c13e8e5f882c19239eaea083061282dc8e9586450fcea049bc9
     container_name: prometheus
     restart: unless-stopped
     ports:
