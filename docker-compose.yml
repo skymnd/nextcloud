@@ -76,6 +76,6 @@ volumes:
     driver: local
     driver_opts:
       type: nfs
-      o: addr=${TRUENAS_IP},nfsvers=4,nolock,soft,rw
+      o: addr=${TRUENAS_HOST},nfsvers=4,nolock,soft,rw
       device: ":${TRUENAS_SHARE_PATH}"
   prometheus_data:
