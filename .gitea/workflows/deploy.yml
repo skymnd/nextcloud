@@ -14,12 +14,12 @@ jobs:
     uses: home/ansible/.gitea/workflows/deploy.yml@main
     with:
       ntfy_url: ${{ vars.NTFY_URL }}
-      deploy_host: ${{ vars.DEPLOY_HOST }}
+      deploy_host: nextcloud.home.arpa
       deploy_path: /home/md/nextcloud
       deploy_repository: ${{ vars.DEPLOY_REPOSITORY || 'https://gitea.{HOMELAB_DOMAIN}/home/nextcloud.git' }}
       deploy_branch: main
       deploy_user: deploy
-      health_urls: http://${{ vars.DEPLOY_HOST }}:8080/status.php
+      health_urls: http://nextcloud.home.arpa:8080/status.php
       health_delay: 45
       rollback_service: app
     secrets:
